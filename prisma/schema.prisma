@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}
+
+enum PhotoStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(ADMIN)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  photos       Photo[]
+}
+
+model Category {
+  id           String  @id @default(cuid())
+  name         String
+  slug         String  @unique
+  accentFrom   String  @default("#f97316")
+  accentTo     String  @default("#ec4899")
+  coverPhotoId String?
+  order        Int     @default(0)
+  photos       Photo[]
+}
+
+model Photo {
+  id            String      @id @default(cuid())
+  publicId      String
+  url           String
+  width         Int
+  height        Int
+  blurDataUrl   String?
+  dominantColor String?
+  title         String?
+  caption       String?
+  categoryId    String?
+  category      Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  uploadedById  String
+  uploadedBy    User        @relation(fields: [uploadedById], references: [id])
+  featured      Boolean     @default(false)
+  status        PhotoStatus @default(DRAFT)
+  takenAt       DateTime?
+  order         Int         @default(0)
+  createdAt     DateTime    @default(now())
+
+  @@index([categoryId, status, order])
+  @@index([featured, status])
+  // Public listing: WHERE status = PUBLISHED ORDER BY createdAt DESC, id DESC
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+}
+
+/// Login throttling shared across serverless instances.
+model LoginAttempt {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}

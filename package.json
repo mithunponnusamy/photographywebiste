@@ -1,27 +1,49 @@
 {
-  "name": "app",
+  "name": "photograph",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx --env-file=.env prisma/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:demo": "tsx --env-file=.env scripts/demo-data.ts",
+    "test:e2e": "playwright test",
+    "import": "tsx --env-file=.env scripts/import-photos.ts"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@t3-oss/env-nextjs": "^0.13.11",
+    "bcryptjs": "^3.0.3",
+    "browser-image-compression": "^2.0.2",
+    "next": "15.5.29",
+    "next-auth": "^5.0.0-beta.32",
+    "next-themes": "^0.4.6",
+    "prisma": "^6.19.3",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "next": "15.5.29"
+    "sharp": "^0.35.6",
+    "yet-another-react-lightbox": "^3.33.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@axe-core/playwright": "^4.13.0",
+    "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4",
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
-    "@eslint/eslintrc": "^3"
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }
